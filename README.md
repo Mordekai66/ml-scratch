@@ -37,6 +37,7 @@ The library follows the **Scikit-Learn estimator API** (`.fit()`, `.predict()`, 
 |---|---|---|
 | **Linear Models** | Linear Regression | ✅ |
 | | Logistic Regression | ✅ |
+| **Neighbors** | K-Nearest Neighbors | ✅ |
 
 ---
 
