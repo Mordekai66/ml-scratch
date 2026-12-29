@@ -15,7 +15,7 @@
 
 ## Overview
 
-This repository is a **from-scratch** implementation of core machine learning algorithms. Every estimator is built using only **NumPy** — no `scikit-learn`, no `scipy` model internals — so you can read the math, see the code, and understand exactly what happens under the hood.
+This repository is a **from-scratch** implementation of core machine learning algorithms. Every estimator is built using only **NumPy** - no `scikit-learn`, no `scipy` model internals - so you can read the math, see the code, and understand exactly what happens under the hood.
 
 The library follows the **Scikit-Learn estimator API** (`.fit()`, `.predict()`, `.score()`) so it's a drop-in replacement for learning and experimentation.
 
@@ -24,10 +24,10 @@ The library follows the **Scikit-Learn estimator API** (`.fit()`, `.predict()`, 
 ## Features
 
 - **Strict Scikit-Learn API Compliance** — standardized `.fit()`, `.predict()`, `.score()` across all estimators.
-- **Fully Vectorized** — implemented with NumPy matrix broadcasting; no Python loops over samples.
-- **Robust Numerics** — numerically stable sigmoid, Hermitian solvers (`np.linalg.eigh`), softplus-based log-loss, and divide-by-zero safeguards.
-- **Comprehensive Math Docs** — every algorithm's derivation lives in [`docs/math_derivations.md`](docs/math_derivations.md).
-- **Zero Model Dependencies** — only NumPy is required for the core library.
+- **Fully Vectorized** - implemented with NumPy matrix broadcasting; no Python loops over samples.
+- **Robust Numerics** - numerically stable sigmoid, Hermitian solvers (`np.linalg.eigh`), softplus-based log-loss, and divide-by-zero safeguards.
+- **Comprehensive Math Docs** - every algorithm's derivation lives in [`docs/math_derivations.md`](docs/math_derivations.md).
+- **Zero Model Dependencies** - only NumPy is required for the core library.
 
 ---
 
