@@ -8,6 +8,7 @@ This document provides the foundational mathematics, objective functions, and op
 
 1. [Linear Regression](#1-linear-regression)
 2. [Logistic Regression](#2-logistic-regression)
+3. [K-Nearest Neighbors](#3-k-nearest-neighbors)
 
 ---
 
@@ -74,3 +75,68 @@ Similarly, the log-loss is computed from the logits $z$ directly using the ident
 $$\log \sigma(z) = -\,\text{softplus}(-z), \qquad \log(1 - \sigma(z)) = -\,\text{softplus}(z)$$
 
 where $\text{softplus}(x) = \log(1 + e^{x})$, avoiding $\log(0)$.
+
+---
+
+## 3. K-Nearest Neighbors
+
+K-Nearest Neighbors (KNN) is a **non-parametric, instance-based** classifier. Unlike Linear/Logistic Regression, there is **no training phase** and **no loss function to minimize** — the model simply memorizes the training set and defers all computation to prediction time.
+
+Given a training set $\{(x^{(i)}, y^{(i)})\}_{i=1}^{n}$ with $x^{(i)} \in \mathbb{R}^d$ and $y^{(i)} \in \{1, \dots, C\}$, and a query point $x \in \mathbb{R}^d$, KNN predicts:
+
+$$\hat{y}(x) = \text{mode}\left\{ y^{(i)} : i \in \mathcal{N}_k(x) \right\}$$
+
+where $\mathcal{N}_k(x)$ is the set of indices of the $k$ training points closest to $x$ under some distance metric.
+
+### Distance Metric (Euclidean)
+
+The default distance is the Euclidean norm:
+
+$$d(x, x^{(i)}) = \|x - x^{(i)}\|_2 = \sqrt{\sum_{j=1}^{d} (x_j - x^{(i)}_j)^2}$$
+
+### Vectorized Distance Computation
+
+Computing all pairwise distances naively requires $O(n \cdot m \cdot d)$ operations. Using the identity:
+
+$$\|x - x^{(i)}\|_2^2 = \|x\|_2^2 + \|x^{(i)}\|_2^2 - 2\, x^\top x^{(i)}$$
+
+we can compute the full $m \times n$ distance matrix in a single matrix multiplication:
+
+$$D^2 = \mathbf{a}\mathbf{1}^\top + \mathbf{1}\mathbf{b}^\top - 2 X_{\text{test}} X_{\text{train}}^\top$$
+
+where $a_i = \|x_{\text{test}}^{(i)}\|_2^2$ and $b_j = \|x_{\text{train}}^{(j)}\|_2^2$. The square root is then applied element-wise.
+
+### Numerical Stability
+
+Floating-point rounding can produce tiny negative values in the squared-distance matrix (e.g., $-10^{-16}$), which would yield `NaN` under `np.sqrt`. We therefore clip at zero:
+
+$$D = \sqrt{\max(D^2, 0)}$$
+
+### Prediction Rule (Majority Vote)
+
+For each query $x$, we select the $k$ training indices with the smallest distances:
+
+$$\mathcal{N}_k(x) = \underset{S \subseteq \{1, \dots, n\},\; |S| = k}{\arg\min} \sum_{i \in S} d(x, x^{(i)})$$
+
+Then take the **most frequent label** among the neighbors:
+
+$$\hat{y}(x) = \arg\max_{c} \sum_{i \in \mathcal{N}_k(x)} \mathbb{1}\!\left[y^{(i)} = c\right]$$
+
+Ties are broken by taking the smallest label (the default behavior of `np.argmax` on the `np.unique` counts).
+
+### No Training, No Loss
+
+KNN has **no parameters to learn** and **no gradient descent loop**. The `fit()` method merely stores `(X_train, y_train)`. All work happens during `predict()`, which costs:
+
+- **Training:** $O(1)$ (just storage)
+- **Prediction:** $O(m \cdot n \cdot d)$ for distances + $O(m \cdot n \log n)$ for sorting
+
+This is why KNN is called a **lazy learner** — and why evaluating it requires a **held-out test set**: training accuracy is meaningless because every training point is its own nearest neighbor (distance = 0), giving $\hat{y}(x^{(i)}) = y^{(i)}$ trivially and accuracy $= 1.0$.
+
+### Effect of $k$
+
+- **$k = 1$**: 1-NN — high variance, low bias (overfits).
+- **Large $k$**: approaches the majority class — low variance, high bias (underfits).
+- **$k = \sqrt{n}$** is a common heuristic starting point.
+
+For binary classification, choosing an **odd $k$** prevents ties in the majority vote.
