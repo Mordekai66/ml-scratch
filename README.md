@@ -38,6 +38,7 @@ The library follows the **Scikit-Learn estimator API** (`.fit()`, `.predict()`, 
 | **Linear Models** | Linear Regression | ✅ |
 | | Logistic Regression | ✅ |
 | **Neighbors** | K-Nearest Neighbors | ✅ |
+| **Trees** | Decision Tree Classifier | ✅ |
 
 ---
 
@@ -76,6 +77,10 @@ All derivations — objective functions, gradients, closed-form solutions, and n
 Linear Regression — MSE objective, analytical gradients, normal equation.
 
 Logistic Regression — binary cross-entropy, sigmoid derivative, stable log-loss via softplus.
+
+K-Nearest Neighbors — Euclidean distance, vectorized pairwise distance, majority voting, and the lazy-learner trade-off (no training, O(1) fit, O(m·n·d) predict).
+
+Decision Tree — Gini impurity, entropy, information gain, recursive partitioning.
 
 ---
 
